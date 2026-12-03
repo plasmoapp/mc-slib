@@ -116,9 +116,13 @@ internal class PaperArgumentTypeAdapter<PARSED : Any, NATIVE : Any>(
     override fun <S : Any> listSuggestions(
         context: CommandContext<S>,
         builder: SuggestionsBuilder,
-    ): CompletableFuture<Suggestions> =
-        if (delegate.useNativeSuggestions()) nativeType.listSuggestions(context, builder)
-        else delegate.listSuggestions((context as CommandContext<CommandSourceStack>).toMc(), builder)
+    ): CompletableFuture<Suggestions> {
+        if (delegate.useNativeSuggestions()) return nativeType.listSuggestions(context, builder)
+
+        val context = (context as CommandContext<CommandSourceStack>).toMc()
+
+        return delegate.listSuggestions(context, builder).localizedFor(context.source)
+    }
 }
 
 fun CommandContext<CommandSourceStack>.toMc(): CommandContext<McBrigadierSource> =

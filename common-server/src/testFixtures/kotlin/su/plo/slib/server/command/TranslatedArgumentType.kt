@@ -11,6 +11,7 @@ import su.plo.slib.api.chat.component.McTextComponent
 import su.plo.slib.api.command.brigadier.CustomArgumentType
 import su.plo.slib.api.command.brigadier.McTextMessage
 import su.plo.slib.server.INVALID_ARGUMENT_KEY
+import su.plo.slib.server.SUGGESTION_TOOLTIP_KEY
 import java.util.concurrent.CompletableFuture
 
 class TranslatedArgumentType : CustomArgumentType<String, String> {
@@ -28,7 +29,11 @@ class TranslatedArgumentType : CustomArgumentType<String, String> {
     override fun <S> listSuggestions(
         context: CommandContext<S>,
         builder: SuggestionsBuilder,
-    ): CompletableFuture<Suggestions> = Suggestions.empty()
+    ): CompletableFuture<Suggestions> {
+        val tooltip = McTextComponent.translatable(SUGGESTION_TOOLTIP_KEY, McTextComponent.literal(ACCEPTED_VALUE))
+
+        return builder.suggest(ACCEPTED_VALUE, McTextMessage.of(tooltip)).buildFuture()
+    }
 
     companion object {
         private const val ACCEPTED_VALUE = "ok"

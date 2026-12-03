@@ -1,6 +1,7 @@
 package su.plo.slib.minestom.command
 
 import com.mojang.brigadier.CommandDispatcher
+import com.mojang.brigadier.Message
 import com.mojang.brigadier.ParseResults
 import com.mojang.brigadier.StringReader
 import com.mojang.brigadier.arguments.ArgumentType
@@ -19,6 +20,7 @@ import com.mojang.brigadier.tree.ArgumentCommandNode
 import com.mojang.brigadier.tree.CommandNode
 import com.mojang.brigadier.tree.LiteralCommandNode
 import net.kyori.adventure.text.Component
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer
 import net.minestom.server.MinecraftServer
 import net.minestom.server.command.ArgumentParserType
 import net.minestom.server.command.CommandSender
@@ -40,6 +42,7 @@ import su.plo.slib.api.command.McCommandSource
 import su.plo.slib.api.command.brigadier.CustomArgumentType
 import su.plo.slib.api.command.brigadier.McBrigadierRegistry
 import su.plo.slib.api.command.brigadier.McBrigadierSource
+import su.plo.slib.api.command.brigadier.McTextMessage
 import su.plo.slib.api.entity.McEntity
 import su.plo.slib.api.server.McServerLib
 import su.plo.slib.api.server.event.command.McServerCommandsRegisterEvent
@@ -309,13 +312,21 @@ class MinestomCommandManager(
 
             suggestions.list.forEach {
                 suggestion.addEntry(
-                    SuggestionEntry(it.text, it.tooltip?.string?.let(Component::text))
+                    SuggestionEntry(it.text, it.tooltip?.toComponent(brigadierContext.source.source))
                 )
             }
         }
         minestomArgument.suggestionCallback = suggestionCallback.requiring(pathRequirement)
 
         return minestomArgument to executor
+    }
+
+    private fun Message.toComponent(source: McCommandSource): Component {
+        if (this !is McTextMessage) return Component.text(string)
+
+        val json = minecraftServer.textConverter.convertToJson(source, component)
+
+        return GsonComponentSerializer.gson().deserialize(json)
     }
 
     private fun Suggestion.toBrigadier(): SuggestionsBuilder {

@@ -161,7 +161,7 @@ private class CommandNodeProxy<S>(
                     if (isUnbound()) return@suggests builder.buildFuture()
 
                     val context = contextFactory(context)
-                    listSuggestions(context, builder)
+                    listSuggestions(context, builder).localizedFor(context.source)
                 }
             }
         }
