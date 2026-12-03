@@ -1,7 +1,6 @@
 package su.plo.slib.api.chat.converter
 
 import su.plo.slib.api.chat.component.McTextComponent
-import java.util.stream.Collectors
 
 /**
  * The [McTextConverter] interface defines the contract for converting Minecraft text components
@@ -54,5 +53,23 @@ interface McTextConverter<T> {
      * @return A value of type [T] representing the converted JSON.
      */
     fun convertFromJson(json: String): T
+
+    /**
+     * Converts a value of type [T] to a plain string.
+     *
+     * @param text The value of type [T] to be converted.
+     * @return A plain string representing the converted text.
+     */
+    fun convertToPlainText(text: T): String = text.toString()
+
+    /**
+     * Converts a [McTextComponent] to a plain string.
+     *
+     * @param text The [McTextComponent] to be converted.
+     * @return A plain string representing the converted text component.
+     */
+    fun convertToPlainText(text: McTextComponent): String {
+        return convertToPlainText(convert(text))
+    }
 }
 

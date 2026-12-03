@@ -8,6 +8,7 @@ dependencies {
     listOf(
         libs.adventure.api,
         libs.adventure.gson,
+        libs.adventure.plain,
         libs.adventure.legacy,
         libs.adventure.minimessage
     ).forEach {

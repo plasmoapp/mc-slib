@@ -54,6 +54,8 @@ public abstract interface class su/plo/slib/api/chat/converter/McTextConverter {
 	public abstract fun convertFromJson (Ljava/lang/String;)Ljava/lang/Object;
 	public abstract fun convertToJson (Ljava/lang/Object;)Ljava/lang/String;
 	public fun convertToJson (Lsu/plo/slib/api/chat/component/McTextComponent;)Ljava/lang/String;
+	public abstract fun convertToPlainText (Ljava/lang/Object;)Ljava/lang/String;
+	public fun convertToPlainText (Lsu/plo/slib/api/chat/component/McTextComponent;)Ljava/lang/String;
 }
 
 public abstract interface class su/plo/slib/api/chat/converter/ServerTextConverter : su/plo/slib/api/chat/converter/McTextConverter {
@@ -61,6 +63,8 @@ public abstract interface class su/plo/slib/api/chat/converter/ServerTextConvert
 	public fun convert (Lsu/plo/slib/api/command/McCommandSource;Lsu/plo/slib/api/chat/component/McTextComponent;)Ljava/lang/Object;
 	public abstract fun convertToJson (Ljava/lang/String;Lsu/plo/slib/api/chat/component/McTextComponent;)Ljava/lang/String;
 	public fun convertToJson (Lsu/plo/slib/api/command/McCommandSource;Lsu/plo/slib/api/chat/component/McTextComponent;)Ljava/lang/String;
+	public fun convertToPlainText (Ljava/lang/String;Lsu/plo/slib/api/chat/component/McTextComponent;)Ljava/lang/String;
+	public fun convertToPlainText (Lsu/plo/slib/api/command/McCommandSource;Lsu/plo/slib/api/chat/component/McTextComponent;)Ljava/lang/String;
 }
 
 public final class su/plo/slib/api/chat/style/McTextClickEvent {

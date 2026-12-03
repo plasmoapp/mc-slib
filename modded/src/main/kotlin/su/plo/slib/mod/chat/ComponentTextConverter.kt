@@ -33,4 +33,7 @@ object ComponentTextConverter : McTextConverter<Component> {
                 .encodeStart(JsonOps.INSTANCE, text)
                 .getOrThrow(::JsonParseException)
         )
+
+    override fun convertToPlainText(text: Component): String =
+        text.string
 }

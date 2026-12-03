@@ -42,4 +42,24 @@ interface ServerTextConverter<T> : McTextConverter<T> {
      * @return A server-specific implementation of type [T] representing the converted text component.
      */
     fun convert(language: String, text: McTextComponent): T
+
+    /**
+     * Converts a [McTextComponent] to a plain string while considering the server languages.
+     *
+     * @param source The source [McCommandSource] to determine the server's language.
+     * @param text   The [McTextComponent] to be converted.
+     * @return A plain string representing the converted text component.
+     */
+    fun convertToPlainText(source: McCommandSource, text: McTextComponent): String =
+        convertToPlainText(source.language, text)
+
+    /**
+     * Converts a [McTextComponent] to a plain string while considering the server languages.
+     *
+     * @param language The server's language.
+     * @param text     The [McTextComponent] to be converted.
+     * @return A plain string representing the converted text component.
+     */
+    fun convertToPlainText(language: String, text: McTextComponent): String =
+        convertToPlainText(convert(language, text))
 }

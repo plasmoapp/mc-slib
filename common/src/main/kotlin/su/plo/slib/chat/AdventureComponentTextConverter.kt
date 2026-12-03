@@ -9,6 +9,7 @@ import net.kyori.adventure.text.format.Style
 import net.kyori.adventure.text.format.TextDecoration
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer
 import net.kyori.adventure.text.serializer.json.JSONOptions
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
 import net.kyori.adventure.translation.GlobalTranslator
 import net.kyori.adventure.translation.Translator
 import su.plo.slib.api.chat.component.McTextComponent
@@ -43,6 +44,9 @@ class AdventureComponentTextConverter : ServerTextConverter<Component> {
 
     override fun convertFromJson(json: String) =
         gsonComponentSerializer.deserialize(json)
+
+    override fun convertToPlainText(text: Component): String =
+        PlainTextComponentSerializer.plainText().serialize(text)
 
     override fun convert(text: McTextComponent): Component {
         var component =
