@@ -86,12 +86,17 @@ private fun parseLanguage(source: Any?): String {
 }
 
 @Suppress("UNCHECKED_CAST")
-internal fun ArgumentType<*>.toPaperArgumentType(): ArgumentType<*>? =
-    if (this is CustomArgumentType<*, *>) PaperArgumentTypeAdapter(this as CustomArgumentType<Any, Any>)
-    else null
+internal fun ArgumentType<*>.toPaperArgumentType(): ArgumentType<*>? {
+    if (this !is CustomArgumentType<*, *>) return null
 
-internal class PaperArgumentTypeAdapter<PARSED : Any, NATIVE : Any>(
-    private val delegate: CustomArgumentType<PARSED, NATIVE>,
+    val type = this as CustomArgumentType<Any, Any>
+
+    return if (type.useNativeSuggestions()) PaperArgumentTypeAdapter(type)
+    else PaperSuggestingArgumentTypeAdapter(type)
+}
+
+private open class PaperArgumentTypeAdapter<PARSED : Any, NATIVE : Any>(
+    protected val delegate: CustomArgumentType<PARSED, NATIVE>,
 ) : PaperCustomArgumentType<PARSED, NATIVE> {
     @Suppress("UNCHECKED_CAST")
     private val nativeType = delegate.nativeType.unwrapNativeType() as ArgumentType<NATIVE>
@@ -111,14 +116,16 @@ internal class PaperArgumentTypeAdapter<PARSED : Any, NATIVE : Any>(
         } catch (e: CommandSyntaxException) {
             throw e.localizedFor(parseLanguage(source))
         }
+}
 
+private class PaperSuggestingArgumentTypeAdapter<PARSED : Any, NATIVE : Any>(
+    delegate: CustomArgumentType<PARSED, NATIVE>,
+) : PaperArgumentTypeAdapter<PARSED, NATIVE>(delegate) {
     @Suppress("UNCHECKED_CAST")
     override fun <S : Any> listSuggestions(
         context: CommandContext<S>,
         builder: SuggestionsBuilder,
     ): CompletableFuture<Suggestions> {
-        if (delegate.useNativeSuggestions()) return nativeType.listSuggestions(context, builder)
-
         val context = (context as CommandContext<CommandSourceStack>).toMc()
 
         return delegate.listSuggestions(context, builder).localizedFor(context.source)
