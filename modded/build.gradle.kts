@@ -1,7 +1,11 @@
+import net.fabricmc.loom.LoomGradleExtension
 import net.fabricmc.loom.LoomGradlePlugin
 import net.fabricmc.loom.LoomNoRemapGradlePlugin
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
 import net.fabricmc.loom.api.fabricapi.FabricApiExtension
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessor
+import net.fabricmc.loom.configuration.providers.minecraft.library.LibraryProcessorManager
+import net.fabricmc.loom.configuration.providers.minecraft.library.processors.LWJGL3UpgradeLibraryProcessor
 import net.fabricmc.loom.task.RemapJarTask
 
 plugins {
@@ -26,6 +30,22 @@ if (noMappings) {
 }
 
 val loom = the<LoomGradleExtensionAPI>()
+
+if (noMappings) {
+    // todo: remove when https://github.com/FabricMC/fabric-loom/pull/1683 is merged into archloom
+    LoomGradleExtension.get(project).libraryProcessors.set(
+        LibraryProcessorManager.DEFAULT_LIBRARY_PROCESSORS.map { factory ->
+            LibraryProcessorManager.LibraryProcessorFactory { platform, context ->
+                val processor = factory.apply(platform, context)
+                if (processor !is LWJGL3UpgradeLibraryProcessor) return@LibraryProcessorFactory processor
+
+                object : LibraryProcessor(platform, context) {
+                    override fun getApplicationResult() = ApplicationResult.DONT_APPLY
+                }
+            }
+        }
+    )
+}
 
 group = rootProject.group
 base.archivesName.set("slib-$platform-$minecraftVersion")

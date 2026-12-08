@@ -12,6 +12,11 @@ allprojects {
         mavenCentral()
         mavenLocal()
         maven("https://maven.neoforged.net/releases")
+        maven("https://prmaven.neoforged.net/NeoForge/pr3748") {
+            content {
+                includeModule("net.neoforged", "neoforge")
+            }
+        }
         maven("https://maven.fabricmc.net/")
     }
 }

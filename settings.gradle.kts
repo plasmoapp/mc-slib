@@ -82,7 +82,7 @@ if (configureVersions != ConfigureVersions.NONE) {
                 mc("1.21.9", "fabric", "neoforge")
                 mc("1.21.11", "fabric", "neoforge")
                 mc("26.1", "fabric", "neoforge")
-                mc("26.4", "fabric")
+                mc("26.4", "fabric", "neoforge")
             } else {
                 val developmentVersions = providers.gradleProperty("modded.versions_dev").getOrElse("")
                     .split(",")

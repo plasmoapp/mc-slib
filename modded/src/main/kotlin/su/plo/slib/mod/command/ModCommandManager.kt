@@ -18,9 +18,9 @@ import su.plo.slib.command.brigadier.proxied
 import su.plo.slib.mod.command.brigadier.ModBrigadierSource
 import su.plo.slib.mod.mixin.accessor.CommandSourceStackAccessor
 //? if >=26.4 {
-/*import su.plo.slib.mod.command.brigadier.toSerializableArgumentOrThrow
+/*import su.plo.slib.mod.command.brigadier.toCommandRequirement
+import su.plo.slib.mod.command.brigadier.toSerializableArgumentOrThrow
 import su.plo.slib.mod.command.brigadier.toServerSuggestion
-import su.plo.slib.mod.permission.toCommandRequirement
 *///?}
 
 //? if >=1.21.10 {
