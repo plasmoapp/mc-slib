@@ -9,12 +9,12 @@ import com.mojang.brigadier.arguments.FloatArgumentType
 import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.LongArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
+import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import com.mojang.brigadier.exceptions.CommandSyntaxException
 import com.mojang.brigadier.suggestion.SuggestionProvider
 import com.mojang.brigadier.suggestion.Suggestions
 import com.mojang.brigadier.suggestion.SuggestionsBuilder
-import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.ServerPlayerSuggestionContext
 import net.minecraft.commands.arguments.BooleanArgument
@@ -26,23 +26,63 @@ import net.minecraft.commands.arguments.SerializableArgument
 import net.minecraft.commands.arguments.StringArgument
 import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion
 import net.minecraft.commands.suggestions.SuggestionContext
+import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import su.plo.slib.api.command.brigadier.CustomArgumentType
 import su.plo.slib.api.command.brigadier.McBrigadierSource
+import su.plo.slib.api.command.brigadier.McRequirements
 import su.plo.slib.command.brigadier.copyFor
 import su.plo.slib.command.brigadier.localizedFor
 import su.plo.slib.command.brigadier.unwrapNativeType
-import su.plo.slib.mod.ModServerLib
-import su.plo.slib.mod.permission.sourcePlayer
 import java.util.concurrent.CompletableFuture
+import java.util.function.Predicate
+
+//? if fabric {
+import net.fabricmc.fabric.api.permission.v1.PermissionContextOwner
+import su.plo.slib.mod.ModServerLib
+import su.plo.slib.mod.permission.FabricPermissionDefaults
+import su.plo.slib.mod.permission.sourcePlayer
+//?} else {
+/^import net.minecraft.commands.CommandPermissionLevels
+import net.minecraft.commands.Commands
+import net.neoforged.neoforge.common.command.CommandSourceSuggestionContext
+^///?}
+
+private val defaultRequirement: Predicate<*> = LiteralArgumentBuilder.literal<Any>("default").requirement
+
+fun Predicate<McBrigadierSource>.toCommandRequirement(): Predicate<CommandSourceStack>? =
+    when {
+        this is McRequirements.Permission ->
+            //? if fabric {
+            FabricPermissionDefaults.requirement(permission)
+            //?} else {
+            /^// todo: check the permission when neoforge lets requirements see the sender
+            Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)
+            ^///?}
+        this === defaultRequirement -> null
+        else -> throw IllegalArgumentException(
+            "raw requires predicates are not supported since Minecraft 26.4, use McRequirements.permission instead"
+        )
+    }
 
 fun SuggestionProvider<CommandSourceStack>.toServerSuggestion(): SuggestionProvider<CommandSourceStack> =
-    ServerOnlyCustomSuggestion { _, context, builder ->
-        val player = context.source.entity() as? ServerPlayer
+    ServerOnlyCustomSuggestion { server, context, builder ->
+        val sourceStack = context.source.toSourceStack(server)
             ?: return@ServerOnlyCustomSuggestion builder.buildFuture()
 
-        getSuggestions(context.copyFor(player.createCommandSourceStack()), builder)
+        getSuggestions(context.copyFor(sourceStack), builder)
     }.toBrigadier()
+
+private fun SuggestionContext.toSourceStack(server: MinecraftServer): CommandSourceStack? {
+    val entity = entity()
+    if (entity is ServerPlayer) return entity.createCommandSourceStack()
+
+    //? if neoforge {
+    /^if (entity == null && this is CommandSourceSuggestionContext) return server.createCommandSourceStack()
+    ^///?}
+
+    return null
+}
 
 fun <S> ArgumentType<*>.listNativeSuggestions(
     context: CommandContext<S>,
@@ -57,7 +97,12 @@ private fun Any?.toSuggestionContext(): SuggestionContext? =
     when (this) {
         is SuggestionContext -> this
         is McBrigadierSource -> getInstance<Any?>().toSuggestionContext()
-        is CommandSourceStack -> player?.let(::ServerPlayerSuggestionContext)
+        is CommandSourceStack ->
+            //? if fabric {
+            player?.let(::ServerPlayerSuggestionContext)
+            //?} else {
+            /^player?.let(::ServerPlayerSuggestionContext) ?: CommandSourceSuggestionContext(this)
+            ^///?}
         else -> null
     }
 
@@ -123,10 +168,14 @@ private class CustomArgumentWrapper<PARSED : Any>(
 }
 
 private fun Any.parseLanguage(): String {
+    //? if fabric {
     val player = (this as? PermissionContextOwner)?.permissionContext?.sourcePlayer()
         ?.takeIf { ModServerLib.isBound }
         ?: return "en_us"
 
     return ModServerLib.getPlayerById(player.uuid)?.language ?: "en_us"
+    //?} else {
+    /^return "en_us"
+    ^///?}
 }
 *///?}

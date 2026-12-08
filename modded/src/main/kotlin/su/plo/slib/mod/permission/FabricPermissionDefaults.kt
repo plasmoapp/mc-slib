@@ -3,8 +3,7 @@
 package su.plo.slib.mod.permission
 
 //? if fabric && >=26.4 {
-/*import com.mojang.brigadier.builder.LiteralArgumentBuilder
-import net.fabricmc.fabric.api.event.Event
+/*import net.fabricmc.fabric.api.event.Event
 import net.fabricmc.fabric.api.permission.v1.PermissionContext
 import net.fabricmc.fabric.api.permission.v1.PermissionEvents
 import net.fabricmc.fabric.api.permission.v1.PermissionNode
@@ -13,8 +12,6 @@ import net.minecraft.commands.CommandSourceStack
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.players.NameAndId
-import su.plo.slib.api.command.brigadier.McBrigadierSource
-import su.plo.slib.api.command.brigadier.McRequirements
 import su.plo.slib.mod.ModServerLib
 import su.plo.slib.util.joinToOneLine
 import java.util.concurrent.ConcurrentHashMap
@@ -76,17 +73,6 @@ object FabricPermissionDefaults {
         val predicate: Predicate<CommandSourceStack>,
     )
 }
-
-private val defaultRequirement: Predicate<*> = LiteralArgumentBuilder.literal<Any>("default").requirement
-
-fun Predicate<McBrigadierSource>.toCommandRequirement(): Predicate<CommandSourceStack>? =
-    when {
-        this is McRequirements.Permission -> FabricPermissionDefaults.requirement(permission)
-        this === defaultRequirement -> null
-        else -> throw IllegalArgumentException(
-            "raw requires predicates are not supported since Minecraft 26.4, use McRequirements.permission instead"
-        )
-    }
 
 fun PermissionContext.sourcePlayer(): ServerPlayer? {
     if (type() != PermissionContext.Type.PLAYER) return null
