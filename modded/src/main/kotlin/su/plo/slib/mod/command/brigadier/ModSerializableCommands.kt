@@ -43,9 +43,8 @@ import su.plo.slib.mod.ModServerLib
 import su.plo.slib.mod.permission.FabricPermissionDefaults
 import su.plo.slib.mod.permission.sourcePlayer
 //?} else {
-/^import net.minecraft.commands.CommandPermissionLevels
-import net.minecraft.commands.Commands
-import net.neoforged.neoforge.common.command.CommandSourceSuggestionContext
+/^import net.neoforged.neoforge.common.command.CommandSourceSuggestionContext
+import su.plo.slib.mod.permission.NeoForgePermissionRequirements
 ^///?}
 
 private val defaultRequirement: Predicate<*> = LiteralArgumentBuilder.literal<Any>("default").requirement
@@ -56,8 +55,7 @@ fun Predicate<McBrigadierSource>.toCommandRequirement(): Predicate<CommandSource
             //? if fabric {
             FabricPermissionDefaults.requirement(permission)
             //?} else {
-            /^// todo: check the permission when neoforge lets requirements see the sender
-            Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)
+            /^NeoForgePermissionRequirements.requirement(permission)
             ^///?}
         this === defaultRequirement -> null
         else -> throw IllegalArgumentException(

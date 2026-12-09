@@ -13,7 +13,6 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.server.players.NameAndId
 import su.plo.slib.mod.ModServerLib
-import su.plo.slib.util.joinToOneLine
 import java.util.concurrent.ConcurrentHashMap
 import java.util.function.Predicate
 
@@ -41,13 +40,7 @@ object FabricPermissionDefaults {
 
     fun requirement(permission: String): Predicate<CommandSourceStack> =
         requirementByPermission.computeIfAbsent(permission) {
-            val key = permission.toPermissionKey()
-                ?: throw IllegalArgumentException(
-                    """
-                        Permission "$permission" can't be used as command requirement since 26.4,
-                        it must be "namespace.path" with lowercase [a-z0-9_.-] characters
-                    """.joinToOneLine()
-                )
+            val key = permission.toRequirementKey()
             val node = PermissionNode.of(key)
 
             Requirement(permission, node, PermissionPredicates.require(node))

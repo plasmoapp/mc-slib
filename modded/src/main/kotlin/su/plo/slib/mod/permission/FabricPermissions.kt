@@ -6,9 +6,6 @@ import su.plo.slib.api.logging.McLoggerFactory
 import su.plo.slib.api.permission.PermissionTristate
 import su.plo.slib.mod.ModServerLib
 
-//? if >=26.1
- /*import net.minecraft.resources.ResourceLocation*/
-
 interface FabricPermissions {
     fun getPermission(player: ServerPlayer, permission: String): PermissionTristate
 }
@@ -50,14 +47,4 @@ object FabricPermissionsProvider {
             false
         }
 }
-
-//? if >=26.1 {
-/*fun String.toPermissionKey(): ResourceLocation? {
-    val namespace = substringBefore('.', "")
-    val path = substringAfter('.', "")
-    if (namespace.isEmpty() || path.isEmpty()) return null
-
-    return ResourceLocation.tryBuild(namespace, path)
-}
-*///?}
 //?}

@@ -11,6 +11,10 @@
         //? if >=1.21.10 {
         /*,"accessor.ServerPlayerCommandSourceAccessor"
         *///?}
+        //? if neoforge && >=26.4 {
+        /*,"MixinParseContext"
+        ,"MixinPermissionProviderCheck"
+        *///?}
     ],
     "client": [
     ],
