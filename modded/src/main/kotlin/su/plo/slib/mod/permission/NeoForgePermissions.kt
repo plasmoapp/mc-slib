@@ -11,6 +11,10 @@ import su.plo.slib.api.permission.PermissionTristate
 import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 
+//? if >=26.4 {
+/^import net.minecraft.server.permissions.Permissions
+^///?}
+
 object NeoForgePermissions {
     @Volatile
     private var nodeByPermission: Map<String, PermissionNode<Boolean>> = emptyMap()
@@ -57,10 +61,20 @@ object NeoForgePermissions {
         val path = permission.substringAfter('.', "")
         if (namespace.isEmpty() || path.isEmpty()) return null
 
+        //? if >=26.4 {
+        /^val defaultResolver = PermissionNode.PermissionResolver { target, _, _ ->
+            val player = target?.player()
+            val isGameMaster = target?.permissions()?.hasPermission(Permissions.COMMANDS_GAMEMASTER) ?: false
+
+            if (player != null) getPermissionDefault(player, permission)
+            else permissionManager.getPermissionDefault(permission).getValue(isGameMaster)
+        }
+        ^///?} else {
         val defaultResolver = PermissionNode.PermissionResolver { player, _, _ ->
             if (player != null) getPermissionDefault(player, permission)
             else permissionManager.getPermissionDefault(permission).getValue(false)
         }
+        //?}
 
         return PermissionNode(namespace, path, PermissionTypes.BOOLEAN, defaultResolver)
     }
