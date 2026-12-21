@@ -4,9 +4,9 @@ rootProject.name = "slib"
 
 pluginManagement {
     repositories {
+        mavenCentral()
         gradlePluginPortal()
         mavenLocal()
-        mavenCentral()
         google()
 
         maven("https://jitpack.io/")
